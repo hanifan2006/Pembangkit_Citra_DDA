@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard histori perhitungan algoritma DDA.">
+  <title>Dashboard Histori DDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="history-page">
+  <div class="page-loader" id="pageLoader" role="status" aria-label="Memuat dashboard histori">
+    <span class="loader-mark">DDA</span>
+    <span class="loader-ring"></span>
+  </div>
+
+  <header class="navbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">DDA</span>
+      <span>DDA <b>Line Generator</b></span>
+    </a>
+    <a class="nav-tag history-nav-link active" href="history.html">DASHBOARD HISTORI</a>
+  </header>
+
+  <main class="container history-container">
+    <section class="history-page-hero">
+      <div>
+        <span class="section-kicker">06 / HISTORI &amp; STATISTIK</span>
+        <h1>Dashboard perhitungan</h1>
+        <p>Ringkasan dan riwayat perhitungan tersimpan lokal pada browser Anda.</p>
+      </div>
+      <a class="btn btn-primary" href="index.html">← Kembali ke kalkulator</a>
+    </section>
+
+    <section class="history-section" id="history" aria-labelledby="historyTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="historyTitle" class="history-page-heading">Riwayat perhitungan DDA</h2>
+          <p>Data dipisahkan berdasarkan kemiringan garis.</p>
+        </div>
+        <span class="table-count" id="historyStorageStatus">Menyimpan di browser ini</span>
+      </div>
+      <p class="history-notice hidden" id="historyNotice" role="status" aria-live="polite"></p>
+
+      <div class="history-stats">
+        <article class="history-stat"><span>Total perhitungan</span><strong id="statTotal">0</strong><small>Semua kategori</small></article>
+        <article class="history-stat"><span>|ΔX| &lt; |ΔY|</span><strong id="statSteep">0</strong><small>Garis cenderung tegak</small></article>
+        <article class="history-stat"><span>|ΔX| &gt; |ΔY|</span><strong id="statShallow">0</strong><small>Garis cenderung mendatar</small></article>
+        <article class="history-stat"><span>Total pixel</span><strong id="statPixels">0</strong><small>Dari histori tersimpan</small></article>
+        <article class="history-stat latest-stat"><span>Histori terbaru</span><strong id="statLatest">Belum ada</strong><small id="statLatestTime">—</small></article>
+      </div>
+
+      <div class="history-category panel">
+        <div class="history-category-heading">
+          <div><span class="section-kicker">KATEGORI 01</span><h3>Garis cenderung tegak · |ΔX| &lt; |ΔY|</h3></div>
+          <button class="btn btn-ghost btn-small clear-history-btn" type="button" data-clear-history="steep">Hapus semua</button>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table">
+            <thead><tr><th>No.</th><th>Tanggal &amp; waktu</th><th>Titik awal</th><th>Titik akhir</th><th>ΔX</th><th>ΔY</th><th>|ΔX|</th><th>|ΔY|</th><th>Steps</th><th>Action</th></tr></thead>
+            <tbody id="historySteepBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="history-category panel">
+        <div class="history-category-heading">
+          <div><span class="section-kicker">KATEGORI 02</span><h3>Garis cenderung mendatar · |ΔX| &gt; |ΔY|</h3></div>
+          <button class="btn btn-ghost btn-small clear-history-btn" type="button" data-clear-history="shallow">Hapus semua</button>
+        </div>
+        <div class="table-scroll">
+          <table class="history-table">
+            <thead><tr><th>No.</th><th>Tanggal &amp; waktu</th><th>Titik awal</th><th>Titik akhir</th><th>ΔX</th><th>ΔY</th><th>|ΔX|</th><th>|ΔY|</th><th>Steps</th><th>Action</th></tr></thead>
+            <tbody id="historyShallowBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="history-retention-note">Setiap kategori menyimpan maksimal 10 perhitungan terbaru. Data tidak dikirim ke server.</p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle" tabindex="-1">
+    <section class="history-modal-panel">
+      <button class="modal-close" id="closeHistoryModal" type="button" aria-label="Tutup detail">×</button>
+      <span class="section-kicker">DETAIL HISTORI DDA</span>
+      <h2 id="historyModalTitle">Rincian perhitungan</h2>
+      <div class="detail-summary" id="historyDetailSummary"></div>
+      <div class="math-steps detail-math-steps" id="historyDetailSteps"></div>
+      <h3>Titik hasil perhitungan</h3>
+      <div class="table-scroll detail-table-scroll">
+        <table class="history-table detail-table">
+          <thead><tr><th>Iterasi</th><th>X hitung</th><th>Y hitung</th><th>X inc</th><th>Y inc</th><th>X pixel</th><th>Y pixel</th><th>Titik hasil</th></tr></thead>
+          <tbody id="historyDetailBody"></tbody>
+        </table>
+      </div>
+      <h3>Grafik koordinat Kartesius</h3>
+      <div class="canvas-wrap detail-canvas-wrap">
+        <canvas id="historyCanvas" aria-label="Grafik koordinat DDA dari histori"></canvas>
+        <div class="graph-tooltip hidden" id="historyGraphTooltip" role="status"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span class="footer-brand">DDA <b>Line Generator</b></span>
+    <span>Media pembelajaran Komputer Grafis · Algoritma DDA</span>
+  </footer>
+</body>
+</html>

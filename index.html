@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pembelajaran interaktif algoritma DDA untuk pembentukan citra garis dengan visualisasi dan animasi.">
+  <title>DDA Line Generator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <div class="page-loader" id="pageLoader" role="status" aria-label="Memuat aplikasi DDA">
+    <span class="loader-mark">DDA</span>
+    <span class="loader-ring"></span>
+  </div>
+
+  <header class="navbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">DDA</span>
+      <span>DDA <b>Line Generator</b></span>
+    </a>
+    <a class="nav-tag history-nav-link" href="history.html">HISTORI PERHITUNGAN →</a>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          DIGITAL DIFFERENTIAL ANALYZER
+        </span>
+
+        <h1>
+          Pembangkit Citra Garis<br>
+          <span>Algoritma DDA</span>
+        </h1>
+
+        <p>
+          Pelajari proses pembentukan garis dari koordinat awal
+          hingga akhir melalui perhitungan slope, iterasi,
+          pembulatan pixel, dan visualisasi interaktif.
+        </p>
+
+        <div class="hero-chips">
+          <span>Metode mendatar &amp; tegak</span>
+          <span>Iterasi langkah demi langkah</span>
+          <span>Canvas interaktif</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="art-line"></div>
+
+        <i class="art-point p1"></i>
+        <i class="art-point p2"></i>
+        <i class="art-point p3"></i>
+        <i class="art-point p4"></i>
+        <i class="art-point p5"></i>
+
+        <span class="art-label label-a">(2, 3)</span>
+        <span class="art-label label-b">(7, 5)</span>
+
+        <div class="art-equation">m = ΔY / ΔX</div>
+      </div>
+    </section>
+
+    <section class="method-section" aria-labelledby="methodTitle">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">DETEKSI OTOMATIS METODE DDA</span>
+          <h2 id="methodTitle">Metode ditentukan dari koordinat</h2>
+          <p>Sistem membaca setiap perubahan koordinat secara otomatis. Pengguna tidak perlu memilih metode.</p>
+        </div>
+      </div>
+      <article class="method-auto-card" id="methodAutoCard">
+        <span class="method-icon" id="methodAutoIcon" aria-hidden="true">╱</span>
+        <div class="method-copy">
+          <b id="methodAutoKicker">METODE TERDETEKSI</b>
+          <strong id="methodSelectionNote">ΔX Dominan · Garis cenderung mendatar</strong>
+          <small id="methodAutoDetail">|ΔX| &gt; |ΔY| · Sumbu X menjadi langkah utama</small>
+        </div>
+        <span class="method-formula" id="methodAutoFormula">Steps = |ΔX| · Y increment = ΔY / Steps</span>
+      </article>
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <span class="section-kicker">01 / INPUT</span>
+        <h2>Masukkan koordinat garis</h2>
+        <p>Tentukan titik awal dan titik akhir yang akan diproses.</p>
+      </div>
+
+      <span class="condition-badge">
+        Kondisi: <span id="conditionLabel">|ΔX| &gt; |ΔY|</span>
+      </span>
+    </section>
+
+    <section class="panel input-panel">
+
+      <div class="coordinate-group">
+        <div class="group-title">
+          <span class="point-symbol start-symbol"></span>
+          <div>
+            <b>Titik awal</b>
+            <small>Koordinat pertama</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>X1</span>
+            <input id="x1" type="number" step="any" value="2" placeholder="Contoh: 2">
+          </label>
+
+          <label class="field">
+            <span>Y1</span>
+            <input id="y1" type="number" step="any" value="3" placeholder="Contoh: 3">
+          </label>
+        </div>
+      </div>
+
+      <div class="coordinate-group">
+        <div class="group-title">
+          <span class="point-symbol end-symbol"></span>
+          <div>
+            <b>Titik akhir</b>
+            <small>Koordinat tujuan</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>X2</span>
+            <input id="x2" type="number" step="any" value="7" placeholder="Contoh: 7">
+          </label>
+
+          <label class="field">
+            <span>Y2</span>
+            <input id="y2" type="number" step="any" value="5" placeholder="Contoh: 5">
+          </label>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="calculateBtn">
+          <span>↗</span> Proses Perhitungan DDA
+        </button>
+
+        <button class="btn btn-light" id="exampleBtn">
+          Gunakan Contoh
+        </button>
+
+        <button class="btn btn-ghost" id="resetBtn">
+          Reset
+        </button>
+      </div>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    </section>
+
+    <section id="results" class="results hidden">
+
+      <section class="section-heading result-heading">
+        <div>
+          <span class="section-kicker">02 / HASIL MATEMATIS</span>
+          <h2>Proses perhitungan</h2>
+          <p>Rincian nilai berdasarkan koordinat yang dimasukkan.</p>
+        </div>
+
+        <span class="success-badge">✓ Kondisi terpenuhi</span>
+      </section>
+
+      <div class="metrics-grid">
+
+        <article class="metric-card">
+          <span>ΔX</span>
+          <strong id="deltaX">5</strong>
+          <small>X2 − X1</small>
+        </article>
+
+        <article class="metric-card">
+          <span>ΔY</span>
+          <strong id="deltaY">2</strong>
+          <small>Y2 − Y1</small>
+        </article>
+
+        <article class="metric-card metric-accent">
+          <span>Slope (m)</span>
+          <strong id="slope">0,4</strong>
+          <small>ΔY / ΔX</small>
+        </article>
+
+        <article class="metric-card">
+          <span>Jumlah iterasi</span>
+          <strong id="iterationCount">6</strong>
+          <small>Termasuk titik awal</small>
+        </article>
+        <article class="metric-card">
+          <span>Steps</span>
+          <strong id="stepsValue">5</strong>
+          <small>max(|ΔX|, |ΔY|)</small>
+        </article>
+        <article class="metric-card">
+          <span>X increment</span>
+          <strong id="xIncrement">1</strong>
+          <small>ΔX / Steps</small>
+        </article>
+        <article class="metric-card">
+          <span>Y increment</span>
+          <strong id="yIncrement">0,4</strong>
+          <small>ΔY / Steps</small>
+        </article>
+        <article class="metric-card">
+          <span>Jenis kemiringan</span>
+          <strong id="slopeType">Mendatar</strong>
+          <small>berdasarkan |ΔX| dan |ΔY|</small>
+        </article>
+
+      </div>
+
+      <article class="panel math-panel">
+
+        <div class="panel-title">
+          <div>
+            <span class="section-kicker">URUTAN RUMUS</span>
+            <h3>Perhitungan matematis DDA</h3>
+          </div>
+
+          <span class="formula-tag">METODE DDA</span>
+        </div>
+
+        <div id="mathSteps" class="math-steps"></div>
+
+        <div class="method-note">
+          <b>Aturan iterasi:</b>
+          <span id="stepExplanation"></span>
+        </div>
+
+      </article>
+
+      <section class="section-heading table-heading">
+        <div>
+          <span class="section-kicker">03 / TABEL ITERASI</span>
+          <h2>Hasil setiap langkah</h2>
+          <p>Nilai koordinat hitung dan pixel setelah pembulatan.</p>
+        </div>
+
+        <span class="table-count" id="tableCount">6 baris data</span>
+      </section>
+
+      <article class="panel table-panel">
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Iterasi (k)</th>
+                <th>X sebelum</th>
+                <th>Y sebelum</th>
+                <th>X hasil</th>
+                <th>Y hasil</th>
+                <th>X Pixel</th>
+                <th>Y Pixel</th>
+              </tr>
+            </thead>
+
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <p class="table-footnote">
+          Pembulatan menggunakan Math.round
+          (bilangan terdekat; nilai tepat setengah dibulatkan ke arah positif).
+        </p>
+
+      </article>
+
+      <section class="section-heading graph-heading">
+        <div>
+          <span class="section-kicker">04 / VISUALISASI</span>
+          <h2>Grafik koordinat Kartesius</h2>
+          <p>Pixel hasil DDA ditampilkan pada posisi koordinat integer.</p>
+        </div>
+
+        <span class="live-indicator">
+          <i></i> CANVAS LIVE
+        </span>
+      </section>
+
+      <article class="panel graph-panel">
+
+        <div class="graph-topline">
+
+          <div class="legend">
+            <span>
+              <i class="legend-dot start-dot"></i>
+              Titik awal
+            </span>
+
+            <span>
+              <i class="legend-dot end-dot"></i>
+              Titik akhir
+            </span>
+
+            <span>
+              <i class="legend-dot pixel-dot"></i>
+              Pixel DDA
+            </span>
+
+            <span>
+              <i class="legend-line"></i>
+              Garis DDA
+            </span>
+          </div>
+
+          <span class="graph-scale" id="graphScale">
+            Grid koordinat
+          </span>
+
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas
+            id="ddaCanvas"
+            aria-label="Grafik koordinat Kartesius hasil algoritma DDA">
+          </canvas>
+          <div class="graph-tooltip hidden" id="graphTooltip" role="status"></div>
+        </div>
+
+        <div class="animation-controls">
+
+          <div class="control-buttons">
+
+            <button class="btn btn-primary btn-small" id="playBtn">
+              ▶ Jalankan Animasi DDA
+            </button>
+
+            <button class="btn btn-light btn-small" id="pauseBtn" disabled>
+              Ⅱ Pause
+            </button>
+
+            <button class="btn btn-light btn-small" id="continueBtn" disabled>
+              ▶ Lanjutkan
+            </button>
+
+            <button class="btn btn-light btn-small" id="replayBtn">
+              ↻ Ulangi
+            </button>
+
+            <button class="btn btn-ghost btn-small" id="animationResetBtn">
+              Reset animasi
+            </button>
+            <button class="btn btn-light btn-small" id="showAllPointsBtn" type="button">
+              Tampilkan semua titik
+            </button>
+          </div>
+
+          <label class="speed-control">
+            Kecepatan animasi
+            <input id="speedSlider" type="range" min="150" max="1200" step="50" value="650" aria-label="Kecepatan animasi">
+
+            <select id="speedSelect">
+              <option value="1100">Lambat</option>
+              <option value="650" selected>Normal</option>
+              <option value="280">Cepat</option>
+            </select>
+          </label>
+
+        </div>
+
+        <div class="progress-track">
+          <div id="progressBar"></div>
+        </div>
+
+        <div class="animation-status" id="animationStatus">
+          Tekan “Jalankan Animasi DDA” untuk melihat pembentukan garis.
+        </div>
+        <div class="step-indicator" id="stepIndicator" aria-live="polite">Langkah 0 dari 0</div>
+
+      </article>
+
+      <article class="panel explanation-panel">
+
+        <span class="section-kicker">05 / KONSEP ALGORITMA</span>
+
+        <h3 id="explanationTitle">Mengapa ΔX &gt; ΔY?</h3>
+
+        <p>
+          <span id="explanationText">Pada kondisi ini, perubahan koordinat X lebih besar daripada
+          perubahan koordinat Y. Oleh karena itu, algoritma melangkah
+          satu satuan pada sumbu X di setiap iterasi. Perubahan Y
+          mengikuti nilai slope (m), sehingga garis terbentuk secara
+          bertahap.</span>
+        </p>
+
+        <div class="concept-formula">
+          <span id="formulaX">X = X1 + (i × X increment)</span>
+          <span id="formulaY">Y = Y1 + (i × Y increment)</span>
+          <span>Pixel = (round(X), round(Y))</span>
+        </div>
+
+      </article>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <span class="footer-brand">
+      DDA <b>Line Generator</b>
+    </span>
+
+    <span>
+      Media pembelajaran Komputer Grafis · Algoritma DDA
+    </span>
+  </footer>
+
+</body>
+</html>
